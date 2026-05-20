@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Release Tracker | Spyne</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F0F4F8;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --slate: #64748B;
+      --slate-light: #94A3B8;
+      --indigo: #6366F1;
+      --indigo-light: #EEF2FF;
+      --green: #10B981;
+      --green-light: #DCFCE7;
+      --green-dark: #15803D;
+      --blue: #3B82F6;
+      --blue-light: #EFF6FF;
+      --text: #1E293B;
+      --text-secondary: #475569;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    }
+
+    .logo { display: flex; align-items: center; gap: 12px; }
+
+    .logo-mark {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 17px; color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-name { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .logo-sub  { font-size: 12px; color: #94A3B8; margin-top: 1px; }
+
+    .header-meta {
+      display: flex; align-items: center; gap: 20px;
+    }
+
+    .current-date-badge {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+
+    /* ── Tabs ── */
+    .tab-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      position: sticky;
+      top: 64px;
+      z-index: 99;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .tab-btn {
+      padding: 0 20px;
+      height: 48px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--slate);
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .tab-btn:hover { color: var(--indigo); }
+
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+    }
+
+    .tab-count {
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ── Page layout ── */
+    .page { padding: 28px 32px 48px; max-width: 1300px; margin: 0 auto; }
+
+    /* ── Team card ── */
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .team-field {
+      padding: 0 28px 0 0;
+      margin-right: 28px;
+      border-right: 1px solid var(--border);
+    }
+    .team-field:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+
+    .tf-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--slate-light);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .tf-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tf-value.small { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+    .avatar-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .avatar-chip {
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.total   { background: #F1F5F9; }
+    .stat-icon.done    { background: var(--green-light); }
+    .stat-icon.current { background: var(--indigo-light); }
+    .stat-icon.upcoming{ background: #FEF9C3; }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--slate);
+      margin-top: 3px;
+    }
+
+    /* ── Progress timeline ── */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 28px;
+      margin-bottom: 24px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--slate);
+      font-weight: 700;
+    }
+
+    .progress-pct {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--indigo);
+    }
+
+    .week-track {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .track-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .track-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #E2E8F0;
+    }
+
+    .track-bar.done    { background: var(--green); }
+    .track-bar.current { background: var(--indigo); }
+
+    .track-label {
+      font-size: 10px;
+      color: var(--slate-light);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .track-label.current { color: var(--indigo); font-weight: 700; }
+    .track-label.done    { color: var(--green-dark); }
+
+    /* ── Week cards ── */
+    .weeks-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .week-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+
+    .week-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+    .week-card.current {
+      border-color: var(--indigo);
+      border-width: 2px;
+      box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
+    }
+
+    .week-card.done { opacity: 0.8; }
+
+    /* week header */
+    .wk-header {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-card.done     .wk-header { background: #F8FAFC; }
+    .week-card.current  .wk-header { background: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%); }
+    .week-card.upcoming .wk-header { background: #F8FAFC; }
+
+    .wk-left { display: flex; align-items: center; gap: 14px; }
+
+    .wk-number {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .week-card.done     .wk-number { background: var(--green-light); color: var(--green-dark); }
+    .week-card.current  .wk-number { background: rgba(255,255,255,0.2); color: #fff; }
+    .week-card.upcoming .wk-number { background: var(--indigo-light); color: var(--indigo); }
+
+    .wk-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .wk-dates {
+      font-size: 12px;
+      color: var(--slate);
+      margin-top: 1px;
+    }
+
+    .week-card.current .wk-title,
+    .week-card.current .wk-dates { color: rgba(255,255,255,0.95); }
+
+    .wk-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-done     { background: var(--green-light); color: var(--green-dark); }
+    .badge-current  { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .badge-upcoming { background: var(--indigo-light); color: var(--indigo); }
+
+    /* week body */
+    .wk-body {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .deliverable-col {}
+
+    .col-heading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .col-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .col-dot.product { background: var(--green); }
+    .col-dot.tech    { background: var(--blue); }
+
+    .col-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .col-label.product { color: var(--green-dark); }
+    .col-label.tech    { color: #1D4ED8; }
+
+    .col-count {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-light);
+    }
+
+    .deliverable-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+
+    .deliverable-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .deliverable-list li::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .deliverable-col.product .deliverable-list li::before { background: var(--green); }
+    .deliverable-col.tech    .deliverable-list li::before { background: var(--blue); }
+
+    .empty-msg {
+      font-size: 13px;
+      color: #CBD5E1;
+      font-style: italic;
+    }
+
+    /* divider between cols */
+    .wk-body .deliverable-col:first-child {
+      border-right: 1px solid var(--border);
+      padding-right: 28px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .header, .tab-bar { padding: 0 16px; }
+      .page { padding: 16px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .week-track { grid-template-columns: repeat(4, 1fr); }
+      .wk-body { grid-template-columns: 1fr; }
+      .wk-body .deliverable-col:first-child { border-right: none; padding-right: 0; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div>
+      <div class="logo-name">Spyne</div>
+      <div class="logo-sub">Weekly Release Tracker</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="current-date-badge" id="dateBadge">—</div>
+  </div>
+</header>
+
+<!-- ═══ TABS ═══ -->
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('studio')" id="tab-studio">
+    Studio App <span class="tab-count" id="count-studio">—</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('console')" id="tab-console">
+    Console 3.0 <span class="tab-count" id="count-console">—</span>
+  </button>
+</nav>
+
+<!-- ═══ STUDIO APP ═══ -->
+<div class="page" id="pane-studio">
+
+  <!-- Team -->
+  <div class="team-card">
+    <div class="team-field">
+      <div class="tf-label">Product Owner</div>
+      <div class="tf-value">Prateek</div>
+    </div>
+    <div class="team-field">
+      <div class="tf-label">Tech Lead</div>
+      <div class="tf-value">Sandeep</div>
+    </div>
+    <div class="team-field">
+      <div class="tf-label">Team Size</div>
+      <div class="tf-value">6 Developers</div>
+    </div>
+    <div class="team-field" style="flex:1">
+      <div class="tf-label">Developers</div>
+      <div class="avatar-row">
+        <span class="avatar-chip">Lalit · Android</span>
+        <span class="avatar-chip">Vansh · Android</span>
+        <span class="avatar-chip">Omkar · Android</span>
+        <span class="avatar-chip">Daksh · iOS</span>
+        <span class="avatar-chip">Nitesh · iOS</span>
+        <span class="avatar-chip">Aayush · BE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="stats-studio"></div>
+
+  <!-- Progress track -->
+  <div class="progress-card">
+    <div class="progress-header">
+      <span class="progress-title">Sprint Timeline — May 4 to June 22</span>
+      <span class="progress-pct" id="pct-studio">—</span>
+    </div>
+    <div class="week-track" id="track-studio"></div>
+  </div>
+
+  <!-- Week cards -->
+  <div class="weeks-list" id="weeks-studio"></div>
+</div>
+
+<!-- ═══ CONSOLE 3.0 ═══ -->
+<div class="page" id="pane-console" style="display:none">
+
+  <!-- Team -->
+  <div class="team-card">
+    <div class="team-field">
+      <div class="tf-label">Product Owner</div>
+      <div class="tf-value">Arun</div>
+    </div>
+    <div class="team-field">
+      <div class="tf-label">Tech Lead</div>
+      <div class="tf-value">Rohit</div>
+    </div>
+    <div class="team-field">
+      <div class="tf-label">Team Size</div>
+      <div class="tf-value">5 Developers</div>
+    </div>
+    <div class="team-field" style="flex:1">
+      <div class="tf-label">Developers</div>
+      <div class="avatar-row">
+        <span class="avatar-chip">Tejendra Rajawat · FS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="stats-console"></div>
+
+  <!-- Progress track -->
+  <div class="progress-card">
+    <div class="progress-header">
+      <span class="progress-title">Sprint Timeline — May 4 to June 22</span>
+      <span class="progress-pct" id="pct-console">—</span>
+    </div>
+    <div class="week-track" id="track-console"></div>
+  </div>
+
+  <!-- Week cards -->
+  <div class="weeks-list" id="weeks-console"></div>
+</div>
+
+
+<script>
+// ──────────────────────────────────────────────
+//  DATA
+// ──────────────────────────────────────────────
+const WEEKS = [
+  { label: 'Week 1',  title: 'Week of May 4',   short: 'May 4',   status: 'done'     },
+  { label: 'Week 2',  title: 'Week of May 11',  short: 'May 11',  status: 'done'     },
+  { label: 'Week 3',  title: 'Week of May 18',  short: 'May 18',  status: 'current'  },
+  { label: 'Week 4',  title: 'Week of May 25',  short: 'May 25',  status: 'upcoming' },
+  { label: 'Week 5',  title: 'Week of Jun 1',   short: 'Jun 1',   status: 'upcoming' },
+  { label: 'Week 6',  title: 'Week of Jun 8',   short: 'Jun 8',   status: 'upcoming' },
+  { label: 'Week 7',  title: 'Week of Jun 15',  short: 'Jun 15',  status: 'upcoming' },
+  { label: 'Week 8',  title: 'Week of Jun 22',  short: 'Jun 22',  status: 'upcoming' },
+];
+
+const STUDIO = [
+  {
+    product: [
+      'PRD: Two Phase Shooting – App Experience',
+      'Product Marketing doc v1',
+      'Clarvio Whitelabel',
+    ],
+    tech: [
+      'App Enhancements – Low memory nudge, Zoom & Wifi consumption',
+      'Analytics – Clarity integration',
+      'Offline Team switch capability',
+      'Pending VINs upload time visibility',
+      'Down Time handling on App',
+    ],
+  },
+  {
+    product: [
+      'PRD – Expansion of On-edge / On-cloud capabilities',
+      'PRD – Push notifications',
+      'PRD – Pro Mode (Camera features)',
+    ],
+    tech: [
+      'Inventory first experience',
+      'Smart Match',
+      'App Enhancements – Smart match & Uninstall nudge on long press',
+      'Notifications Sync / Upload Pending – Push',
+      'Carlens Whitelabel – Multilingual',
+      'Clarvio Whitelabel',
+    ],
+  },
+  {
+    product: [
+      'PRD: Two Phase Shooting – Console Experience',
+      'Coach marks for all features – capability',
+      'Product Dashboards – Clarity',
+    ],
+    tech: [
+      'App UX Improvements – Replace Media Stock & Preliminary images, Zoom value handling, VIN Delete from other sources, Final Sequence preview',
+      'Notification – Push & In-App',
+      'Expansion of On-edge / On-cloud capabilities',
+      'Pro Mode Features',
+      'Swiggy Changes',
+    ],
+  },
+  {
+    product: [
+      'In-app tutorial section',
+      'PRD: Iteration of notifications based on data',
+      'Build: New Release page',
+      'PRD: Value-add reminder for FTP',
+      'PRD: NPS for power user',
+    ],
+    tech: [
+      'Interior 360 without Ricoh',
+      'In-app tutorial',
+      'Inspection – Damage detection (Manual + Auto)',
+      'App Enhancements – Two Phase Shooting Pre-Recon & Post-Recon',
+      'App UX Improvements – VIN similarity handling',
+      'App training – Coach Marks',
+      'Two Phase Shooting – App & Console Experience',
+    ],
+  },
+  {
+    product: [
+      'Role-based View',
+      'Incorporate app pitch in new onboarding flow',
+    ],
+    tech: [
+      'Reseller SDK',
+      'SPM – Hosting',
+      'Heating issue fix (4–5% devices)',
+    ],
+  },
+  {
+    product: [],
+    tech: [],
+  },
+  {
+    product: [],
+    tech: [],
+  },
+  {
+    product: [],
+    tech: [],
+  },
+];
+
+const CONSOLE = [
+  {
+    product: ['Merchandising'],
+    tech: [],
+  },
+  {
+    product: ['Smart Campaigns'],
+    tech: [],
+  },
+  {
+    product: ['Syndication'],
+    tech: ['Merchandising'],
+  },
+  {
+    product: ['Upsell Journey'],
+    tech: [],
+  },
+  {
+    product: [],
+    tech: ['Smart Campaigns'],
+  },
+  {
+    product: [],
+    tech: [],
+  },
+  {
+    product: [],
+    tech: ['Syndication'],
+  },
+  {
+    product: [],
+    tech: ['Upsell Journey'],
+  },
+];
+
+// ──────────────────────────────────────────────
+//  RENDER HELPERS
+// ──────────────────────────────────────────────
+function countDeliverables(data) {
+  return data.reduce((s, w) => s + w.product.length + w.tech.length, 0);
+}
+
+function renderStats(containerId, pctId) {
+  const done     = WEEKS.filter(w => w.status === 'done').length;
+  const current  = WEEKS.filter(w => w.status === 'current').length;
+  const upcoming = WEEKS.filter(w => w.status === 'upcoming').length;
+  const total    = WEEKS.length;
+  const pct      = Math.round((done / total) * 100);
+
+  document.getElementById(pctId).textContent = pct + '% complete';
+
+  document.getElementById(containerId).innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon total">📅</div>
+      <div>
+        <div class="stat-number">${total}</div>
+        <div class="stat-label">Total Weeks</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon done">✅</div>
+      <div>
+        <div class="stat-number">${done}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon current">🔵</div>
+      <div>
+        <div class="stat-number">${current}</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon upcoming">🔜</div>
+      <div>
+        <div class="stat-number">${upcoming}</div>
+        <div class="stat-label">Upcoming</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTrack(containerId) {
+  document.getElementById(containerId).innerHTML = WEEKS.map(w => `
+    <div class="track-item">
+      <div class="track-bar ${w.status}"></div>
+      <div class="track-label ${w.status}">${w.short}</div>
+    </div>
+  `).join('');
+}
+
+function renderWeeks(containerId, data) {
+  const html = WEEKS.map((w, i) => {
+    const d = data[i];
+    const badgeClass = { done: 'badge-done', current: 'badge-current', upcoming: 'badge-upcoming' }[w.status];
+    const badgeText  = { done: '✓ Completed', current: '● Current Sprint', upcoming: '○ Upcoming' }[w.status];
+
+    const productHtml = d.product.length
+      ? `<ul class="deliverable-list">${d.product.map(x => `<li>${x}</li>`).join('')}</ul>`
+      : `<p class="empty-msg">No product deliverables</p>`;
+
+    const techHtml = d.tech.length
+      ? `<ul class="deliverable-list">${d.tech.map(x => `<li>${x}</li>`).join('')}</ul>`
+      : `<p class="empty-msg">No tech deliverables</p>`;
+
+    return `
+      <div class="week-card ${w.status}">
+        <div class="wk-header">
+          <div class="wk-left">
+            <div class="wk-number">${i + 1}</div>
+            <div>
+              <div class="wk-title">${w.title}</div>
+              <div class="wk-dates">${d.product.length + d.tech.length} deliverable${d.product.length + d.tech.length !== 1 ? 's' : ''}</div>
+            </div>
+          </div>
+          <span class="wk-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="wk-body">
+          <div class="deliverable-col product">
+            <div class="col-heading">
+              <div class="col-dot product"></div>
+              <span class="col-label product">Product Deliverables</span>
+              <span class="col-count">${d.product.length}</span>
+            </div>
+            ${productHtml}
+          </div>
+          <div class="deliverable-col tech">
+            <div class="col-heading">
+              <div class="col-dot tech"></div>
+              <span class="col-label tech">Tech Deliverables</span>
+              <span class="col-count">${d.tech.length}</span>
+            </div>
+            ${techHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById(containerId).innerHTML = html;
+}
+
+function renderTabCount(id, data) {
+  document.getElementById(id).textContent = countDeliverables(data);
+}
+
+// ──────────────────────────────────────────────
+//  TAB SWITCH
+// ──────────────────────────────────────────────
+function switchTab(tab) {
+  const isStudio = tab === 'studio';
+  document.getElementById('pane-studio').style.display  = isStudio ? '' : 'none';
+  document.getElementById('pane-console').style.display = isStudio ? 'none' : '';
+  document.getElementById('tab-studio').classList.toggle('active',  isStudio);
+  document.getElementById('tab-console').classList.toggle('active', !isStudio);
+}
+
+// ──────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────
+(function init() {
+  // Date badge
+  document.getElementById('dateBadge').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+  });
+
+  // Studio App
+  renderTabCount('count-studio', STUDIO);
+  renderStats('stats-studio', 'pct-studio');
+  renderTrack('track-studio');
+  renderWeeks('weeks-studio', STUDIO);
+
+  // Console 3.0
+  renderTabCount('count-console', CONSOLE);
+  renderStats('stats-console', 'pct-console');
+  renderTrack('track-console');
+  renderWeeks('weeks-console', CONSOLE);
+})();
+</script>
+
+</body>
+</html>
